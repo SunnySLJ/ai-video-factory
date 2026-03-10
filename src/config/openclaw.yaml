@@ -1,0 +1,252 @@
+# AI混剪工厂 - OpenClaw配置
+
+# 平台配置
+platform:
+  name: "AI混剪工厂"
+  version: "1.0.0"
+  timezone: "Asia/Shanghai"
+
+# OpenClaw核心配置
+openclaw:
+  # Agent配置
+  agents:
+    enabled: true
+    list:
+      - id: "trend_agent"
+        name: "热点发现代理"
+        role: "trend_discovery"
+        skills:
+          - "douyin_hot_skill"
+          - "xhs_hot_skill"
+          - "bilibili_hot_skill"
+          - "keyword_trend_skill"
+      
+      - id: "viral_agent"
+        name: "爆款分析代理"
+        role: "viral_analysis"
+        skills:
+          - "viral_analysis_skill"
+          - "comment_analysis_skill"
+          - "title_formula_skill"
+          - "hook_extract_skill"
+      
+      - id: "script_agent"
+        name: "脚本生成代理"
+        role: "script_generation"
+        skills:
+          - "script_generate_skill"
+          - "title_generate_skill"
+          - "caption_generate_skill"
+          - "storyboard_skill"
+      
+      - id: "media_agent"
+        name: "素材编排代理"
+        role: "media_orchestration"
+        skills:
+          - "media_search_skill"
+          - "media_tagging_skill"
+          - "media_clip_select_skill"
+      
+      - id: "production_agent"
+        name: "成片生成代理"
+        role: "video_production"
+        skills:
+          - "tts_skill"
+          - "subtitle_skill"
+          - "video_mix_skill"
+          - "cover_generate_skill"
+          - "bgm_match_skill"
+      
+      - id: "publish_agent"
+        name: "发布打包代理"
+        role: "publish"
+        skills:
+          - "publish_skill"
+          - "caption_generate_skill"
+  
+  # Skill注册表
+  skills:
+    registry:
+      hot_trend:
+        - name: "douyin_hot_skill"
+          enabled: true
+          timeout: 30
+        - name: "xhs_hot_skill"
+          enabled: true
+          timeout: 30
+        - name: "kuaishou_hot_skill"
+          enabled: true
+          timeout: 30
+        - name: "bilibili_hot_skill"
+          enabled: true
+          timeout: 30
+        - name: "weibo_hot_skill"
+          enabled: true
+          timeout: 30
+      
+      analysis:
+        - name: "viral_analysis_skill"
+          enabled: true
+          timeout: 60
+        - name: "comment_analysis_skill"
+          enabled: true
+          timeout: 45
+        - name: "title_formula_skill"
+          enabled: true
+          timeout: 30
+        - name: "hook_extract_skill"
+          enabled: true
+          timeout: 30
+      
+      script:
+        - name: "script_generate_skill"
+          enabled: true
+          timeout: 120
+        - name: "title_generate_skill"
+          enabled: true
+          timeout: 30
+        - name: "caption_generate_skill"
+          enabled: true
+          timeout: 30
+        - name: "storyboard_skill"
+          enabled: true
+          timeout: 60
+      
+      media:
+        - name: "media_search_skill"
+          enabled: true
+          timeout: 30
+        - name: "media_tagging_skill"
+          enabled: true
+          timeout: 60
+        - name: "media_clip_select_skill"
+          enabled: true
+          timeout: 45
+      
+      video:
+        - name: "tts_skill"
+          enabled: true
+          timeout: 60
+        - name: "subtitle_skill"
+          enabled: true
+          timeout: 45
+        - name: "video_mix_skill"
+          enabled: true
+          timeout: 300
+        - name: "cover_generate_skill"
+          enabled: true
+          timeout: 60
+        - name: "bgm_match_skill"
+          enabled: true
+          timeout: 30
+      
+      publish:
+        - name: "publish_skill"
+          enabled: true
+          timeout: 60
+
+# 工作流配置
+workflows:
+  enabled: true
+  templates:
+    - id: "one_click_video"
+      name: "一键生成视频"
+      description: "从热点发现到成片生成的完整流程"
+      steps:
+        - agent: "trend_agent"
+          action: "discover"
+        - agent: "viral_agent"
+          action: "analyze"
+        - agent: "script_agent"
+          action: "generate"
+        - agent: "media_agent"
+          action: "match"
+        - agent: "production_agent"
+          action: "produce"
+        - agent: "publish_agent"
+          action: "package"
+    
+    - id: "script_only"
+      name: "仅生成脚本"
+      description: "热点发现+爆款分析+脚本生成"
+      steps:
+        - agent: "trend_agent"
+          action: "discover"
+        - agent: "viral_agent"
+          action: "analyze"
+        - agent: "script_agent"
+          action: "generate"
+
+# 数据库配置
+database:
+  host: "localhost"
+  port: 5432
+  name: "ai_video_factory"
+  user: "postgres"
+  password: "${DB_PASSWORD}"
+  pool_size: 10
+
+# Redis配置
+redis:
+  host: "localhost"
+  port: 6379
+  db: 0
+
+# 存储配置
+storage:
+  type: "minio"  # 或 "s3"
+  endpoint: "http://localhost:9000"
+  bucket: "ai-video-factory"
+  access_key: "${MINIO_ACCESS_KEY}"
+  secret_key: "${MINIO_SECRET_KEY}"
+
+# 消息队列
+queue:
+  type: "redis"  # 或 "rabbitmq"
+  host: "localhost"
+  port: 6379
+
+# 任务配置
+tasks:
+  default_timeout: 600
+  max_retries: 3
+  retry_backoff: "exponential"
+
+# 计费配置
+billing:
+  plans:
+    - id: "basic"
+      name: "基础版"
+      price: 199
+      features:
+        hot_trends: 200
+        scripts: 300
+        videos: 50
+        storage_gb: 10
+    
+    - id: "pro"
+      name: "专业版"
+      price: 499
+      features:
+        hot_trends: 1000
+        scripts: 2000
+        videos: 300
+        storage_gb: 50
+    
+    - id: "enterprise"
+      name: "企业版"
+      price: 999
+      features:
+        hot_trends: -1  # 不限
+        scripts: -1
+        videos: -1
+        storage_gb: 200
+        white_label: true
+
+  # 按量计费
+  pay_per_use:
+    script_generation: 0.2
+    viral_analysis: 0.5
+    video_mix: 1.0
+    tts_per_minute: 0.1
+    storage_per_gb: 0.5

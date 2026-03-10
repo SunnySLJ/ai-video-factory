@@ -1,0 +1,30 @@
+{
+  "name": "ai-video-factory",
+  "version": "1.0.0",
+  "description": "AI混剪工厂 SaaS 平台",
+  "private": true,
+  "workspaces": [
+    "src/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd src/api && uvicorn main:app --reload",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build": "npm run build:backend && npm run build:frontend",
+    "build:backend": "cd src/api && python -m compileall",
+    "build:frontend": "cd frontend && npm run build",
+    "test": "pytest tests/",
+    "lint": "eslint .",
+    "docker:up": "docker-compose -f docker/docker-compose.yml up -d",
+    "docker:down": "docker-compose -f docker/docker-compose.yml down"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "concurrently": "^8.2.0",
+    "eslint": "^8.50.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "python": ">=3.10"
+  }
+}
